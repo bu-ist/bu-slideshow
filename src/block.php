@@ -25,7 +25,7 @@ function get_slideshow_posts() {
 	$slideshows = array();
 	foreach ( $slideshow_ids as $slideshow_id ) {
 		$slideshow_meta = get_post_meta( $slideshow_id, '_bu_slideshow', true );
-		if ( ! is_object( $slideshow_meta ) || ! isset( $slideshow_meta->name ) ) {
+		if ( ! is_object( $slideshow_meta ) || ! isset( $slideshow_meta->name ) || ! is_string( $slideshow_meta->name ) ) {
 			continue;
 		}
 		$slideshows[] = array(
