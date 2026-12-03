@@ -45,11 +45,26 @@ function get_slideshow_posts() {
  * Takes block attributes as parameters and returns the current markup output.
  * Used for block preview.
  *
- * @param WP_REST_Request $attributes Parameters from the rest request.
+ * @param \WP_REST_Request $attributes Parameters from the rest request.
  * @return string Rendered block markup.
  */
 function block_markup( $attributes ) {
-	return rest_ensure_response( slideshow_block_render_callback( $attributes ) );
+	return rest_ensure_response( slideshow_block_render_callback( $attributes->get_params() ) );
+}
+
+/**
+ * Reads a boolean block attribute.
+ *
+ * @param array  $attributes Block attributes or preview request params.
+ * @param string $name       Attribute name.
+ * @param bool   $default    Value when the attribute is absent.
+ * @return bool
+ */
+function slideshow_block_bool( $attributes, $name, $default ) {
+	if ( ! isset( $attributes[ $name ] ) ) {
+		return $default;
+	}
+	return filter_var( $attributes[ $name ], FILTER_VALIDATE_BOOLEAN );
 }
 
 /**
@@ -65,13 +80,14 @@ function slideshow_block_render_callback( $attributes ) {
 	}
 
 	// Setup parameters for slideshow rendering.
+	// Saved blocks store only non-default attributes. The editor preview sends all of them.
 	$args = array(
 		'show_id'          => $slideshow_id,
 		'transition'       => empty( $attributes['transition'] ) ? 'slide' : $attributes['transition'],
-		'show_nav'         => array_key_exists( 'showNav', $attributes ) ? 0 : 1,
+		'show_nav'         => slideshow_block_bool( $attributes, 'showNav', true ) ? 1 : 0,
 		'nav_style'        => array_key_exists( 'navStyle', $attributes ) ? $attributes['navStyle'] : 'icon',
-		'autoplay'         => array_key_exists( 'autoPlay', $attributes ) ? 0 : 1,
-		'shuffle'          => array_key_exists( 'shuffle', $attributes ) ? true : false,
+		'autoplay'         => slideshow_block_bool( $attributes, 'autoPlay', true ) ? 1 : 0,
+		'shuffle'          => slideshow_block_bool( $attributes, 'shuffle', false ),
 		'width'            => array_key_exists( 'width', $attributes ) ? $attributes['width'] : 'auto',
 		'transition_delay' => array_key_exists( 'delay', $attributes ) ? $attributes['delay'] : '5',
 	);
