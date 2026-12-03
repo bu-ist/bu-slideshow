@@ -997,7 +997,7 @@ class BU_Slideshow {
 			$att_defaults['show_arrows'] = 1;
 		}
 
-		$atts = shortcode_atts($att_defaults, $atts);
+		$atts = shortcode_atts($att_defaults, $atts, 'bu_slideshow');
 
 		if (!self::slideshow_exists(intval($atts['show_id']))) {
 			echo '';
