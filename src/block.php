@@ -92,6 +92,11 @@ function slideshow_block_render_callback( $attributes ) {
 		'transition_delay' => array_key_exists( 'delay', $attributes ) ? $attributes['delay'] : '5',
 	);
 
+	// Arrows already show when autoplay is off. This adds them when it is on.
+	if ( slideshow_block_bool( $attributes, 'showArrows', false ) ) {
+		$args['show_arrows'] = 1;
+	}
+
 	// Render the slideshow with the shortcode handler.
 	return \BU_Slideshow::shortcode_handler( $args );
 }

@@ -37,6 +37,10 @@ registerBlockType('bu-slideshow/slideshow-block', {
 			type: 'string',
 			default: 'icon',
 		},
+		showArrows: {
+			type: 'boolean',
+			default: false,
+		},
 		autoPlay: {
 			type: 'boolean',
 			default: true,

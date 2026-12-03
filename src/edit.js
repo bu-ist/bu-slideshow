@@ -159,6 +159,18 @@ export default function Edit({ attributes, isSelected, setAttributes }) {
 					</div>
 					<div>
 						<ToggleControl
+							label={__('Show arrows', 'slideshow-block')}
+							help={__(
+								'Always on when autoplay is off.',
+								'slideshow-block'
+							)}
+							checked={attributes.showArrows || !attributes.autoPlay}
+							disabled={!attributes.autoPlay}
+							onChange={(val) => setAttributes({ showArrows: val })}
+						/>
+					</div>
+					<div>
+						<ToggleControl
 							label={__('Play automatically', 'slideshow-block')}
 							checked={attributes.autoPlay}
 							onChange={(val) => setAttributes({ autoPlay: val })}
