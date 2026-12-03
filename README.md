@@ -52,6 +52,14 @@ Once installed, slideshows can be created by accessing the "Slideshows" menu in 
 
 ## Changelog ##
 
+### 2.4.2 ###
+* Restore the slide editor's expand/collapse arrows on WordPress 6.7 and later (#75)
+* Fix the block preview on PHP 8
+* Add a Show arrows option to the block (#70)
+* Make the block's slideshow picker searchable, sorted by name (#71)
+* Support the shortcode_atts_bu_slideshow filter (#69)
+* Asset version strings follow the plugin version (were 2.3.13)
+
 ### 2.4.1 ###
 * Fix PHP 8 warning for slide captions saved without a position
 

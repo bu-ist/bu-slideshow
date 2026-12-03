@@ -3,7 +3,7 @@
 Plugin Name: BU Slideshow
 Plugin URI: http://developer.bu.edu/bu-slideshow/
 Description: Allows for the creation and display of animated slideshows. Uses sequence.js.
-Version: 2.4.1
+Version: 2.4.2
 Author: Boston University (IS&T)
 Author URI: http://www.bu.edu/tech/
 Requires at least: 5.6
@@ -14,7 +14,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 */
 
 // The version declared here is for database versioning, I think this can fall behind the plugin version if there have been no db changes.
-define('BU_SLIDESHOW_VERSION', '2.3.13');
+define('BU_SLIDESHOW_VERSION', '2.4.2');
 
 define('BU_SLIDESHOW_BASEDIR', plugin_dir_path(__FILE__));
 define('BU_SLIDESHOW_BASEURL', plugin_dir_url(__FILE__));
@@ -997,7 +997,7 @@ class BU_Slideshow {
 			$att_defaults['show_arrows'] = 1;
 		}
 
-		$atts = shortcode_atts($att_defaults, $atts);
+		$atts = shortcode_atts($att_defaults, $atts, 'bu_slideshow');
 
 		if (!self::slideshow_exists(intval($atts['show_id']))) {
 			echo '';

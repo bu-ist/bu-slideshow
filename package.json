@@ -1,6 +1,6 @@
 {
 	"name": "bu-slideshow",
-	"version": "2.4.1",
+	"version": "2.4.2",
 	"scripts": {
 		"wp-env": "wp-env",
 		"start": "wp-scripts start",

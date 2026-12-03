@@ -1,18 +1,64 @@
 import { __ } from '@wordpress/i18n';
 import {
+	ComboboxControl,
 	TextControl,
 	SelectControl,
 	ToggleControl,
 	PanelBody,
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
-import { useState, useEffect } from '@wordpress/element';
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import { useSelect, useDispatch } from '@wordpress/data';
+import { useState, useEffect, useRef } from '@wordpress/element';
+import {
+	InspectorControls,
+	useBlockProps,
+	store as blockEditorStore,
+} from '@wordpress/block-editor';
+
+/**
+ * Keeps Up/Down in the picker.
+ *
+ * The block editor handles Up/Down before the picker does and moves focus to
+ * the previous or next block. It skips that while keepCaretInsideBlock is on,
+ * so the wrapper turns it on for the length of each Up/Down key press.
+ *
+ * @param {Object}    props
+ * @param {WPElement} props.children Picker.
+ *
+ * @return {WPElement} Wrapped picker.
+ */
+const KeepArrowKeys = ({ children }) => {
+	const ref = useRef();
+	const { getSettings } = useSelect(
+		(select) => select(blockEditorStore),
+		[]
+	);
+	const { updateSettings } = useDispatch(blockEditorStore);
+
+	useEffect(() => {
+		const node = ref.current;
+		const onKeyDown = (event) => {
+			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+				return;
+			}
+			if (getSettings().keepCaretInsideBlock) {
+				return;
+			}
+			updateSettings({ keepCaretInsideBlock: true });
+			// Runs after every keydown listener has seen the key.
+			setTimeout(() => updateSettings({ keepCaretInsideBlock: false }));
+		};
+		node.addEventListener('keydown', onKeyDown);
+		return () => node.removeEventListener('keydown', onKeyDown);
+	}, [getSettings, updateSettings]);
+
+	return <div ref={ref}>{children}</div>;
+};
 
 /**
  * Edit function for the slideshow block.
  *
- * Provides a simple slideshow picker from a select menu. Also provides an Inspector panel to configure the block settings,
+ * Provides a searchable slideshow picker. Also provides an Inspector panel to configure the block settings,
  * and a basic preview of the block for the editor.
  *
  * @see https://developer.wordpress.org/block-editor/developers/block-api/block-edit-save/#edit
@@ -79,39 +125,40 @@ export default function Edit({ attributes, isSelected, setAttributes }) {
 		setPreview(firstSlide.innerHTML);
 	};
 
-	// Format the slideshows as menu options, or as an empty array if they haven't been loaded yet.
-	let showOptions = slideShows
+	// Format the slideshows as picker options, or as an empty array if they haven't been loaded yet.
+	const showOptions = slideShows
 		? slideShows.map((slideshow) => ({
 				label: slideshow.name,
-				value: slideshow.id,
+				value: String(slideshow.id),
 		  }))
 		: [];
 
-	// Add a label to the zero option, so there's a message to select a slideshow on first load.
-	showOptions = [{ label: 'Select a slideshow', value: 0 }, ...showOptions];
-
-	// Pick the selected slideshow from the options, or the first option if no slideshow is selected.
-	let selectedShow = showOptions.find(
-		(element) => element.value === Number(attributes.slideshowId)
+	const selectedShow = showOptions.find(
+		(element) => element.value === String(attributes.slideshowId)
 	);
-	if (!selectedShow) {
-		selectedShow = showOptions[0]; // This is just to give it some kind of value that isn't just undefined.
-	}
 
 	return (
 		<div {...blockProps}>
 			<div>
 				{Number(attributes.slideshowId) !== 0 && !isSelected ? (
 					<div style={{ fontSize: 15, fontWeight: 600 }}>
-						<i>Preview: {selectedShow.label}</i>
+						<i>Preview: {selectedShow?.label}</i>
 					</div>
 				) : (
-					<SelectControl
-						label={__('Choose a slideshow', 'slideshow-block')}
-						value={attributes.slideshowId}
-						onChange={(val) => setAttributes({ slideshowId: val })}
-						options={showOptions}
-					/>
+					<KeepArrowKeys>
+						<ComboboxControl
+							label={__('Choose a slideshow', 'slideshow-block')}
+							value={
+								Number(attributes.slideshowId) === 0
+									? null
+									: String(attributes.slideshowId)
+							}
+							onChange={(val) =>
+								setAttributes({ slideshowId: val ? val : '0' })
+							}
+							options={showOptions}
+						/>
+					</KeepArrowKeys>
 				)}
 			</div>
 			<InspectorControls>
@@ -155,6 +202,18 @@ export default function Edit({ attributes, isSelected, setAttributes }) {
 									value: 'number',
 								},
 							]}
+						/>
+					</div>
+					<div>
+						<ToggleControl
+							label={__('Show arrows', 'slideshow-block')}
+							help={__(
+								'Always on when autoplay is off.',
+								'slideshow-block'
+							)}
+							checked={attributes.showArrows || !attributes.autoPlay}
+							disabled={!attributes.autoPlay}
+							onChange={(val) => setAttributes({ showArrows: val })}
 						/>
 					</div>
 					<div>
