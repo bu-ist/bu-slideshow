@@ -41,10 +41,26 @@
 	font-weight: bold;
 }
 
+/* Expand/collapse arrow. Since WordPress 6.7, core draws it only in the Customizer. */
 .bu-slideshow-slide  .accordion-section-title:after{
-	font-size:35px;
+	content: "\f140";
+	font: normal 35px/1 dashicons;
+	speak: never;
+	display: block;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-decoration: none;
+	color: #787c82;
+	position: absolute;
 	top:19px;
 	right:15px;
+	z-index: 1;
+}
+.bu-slideshow-slide.open .accordion-section-title:after{
+	content: "\f142";
+}
+.bu-slideshow-slide .accordion-section-title:hover:after{
+	color: #1d2327;
 }
 
 /* Slideshow Edit Form Header: override WP core style in 5.7.12 */
