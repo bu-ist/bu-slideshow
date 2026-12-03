@@ -22,19 +22,25 @@ function get_slideshow_posts() {
 		)
 	);
 
-	$slideshows = array_map(
-		function( $slideshow_id ) {
-			$slideshow_meta = get_post_meta( $slideshow_id, '_bu_slideshow' );
+	$slideshows = array();
+	foreach ( $slideshow_ids as $slideshow_id ) {
+		$slideshow_meta = get_post_meta( $slideshow_id, '_bu_slideshow', true );
+		if ( ! is_object( $slideshow_meta ) || ! isset( $slideshow_meta->name ) ) {
+			continue;
+		}
+		$slideshows[] = array(
+			'id'   => $slideshow_id,
+			'name' => $slideshow_meta->name,
+		);
+	}
 
-			return array(
-				'id'   => $slideshow_id,
-				'name' => $slideshow_meta[0]->name,
-			);
-		},
-		$slideshow_ids
+	// Sort by name for the block's picker.
+	usort(
+		$slideshows,
+		function( $a, $b ) {
+			return strnatcasecmp( $a['name'], $b['name'] );
+		}
 	);
-
-	$slideshows = array_reverse( $slideshows );
 
 	return $slideshows;
 }
