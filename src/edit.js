@@ -7,23 +7,52 @@ import {
 	PanelBody,
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
-import { useState, useEffect } from '@wordpress/element';
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import { useSelect, useDispatch } from '@wordpress/data';
+import { useState, useEffect, useRef } from '@wordpress/element';
+import {
+	InspectorControls,
+	useBlockProps,
+	store as blockEditorStore,
+} from '@wordpress/block-editor';
 
 /**
- * WordPress 5.8's block editor moves focus to the next block on Up/Down
- * before the picker sees the key. Marking the key handled stops that.
+ * Keeps Up/Down in the picker.
  *
- * @param {Element} node Picker wrapper.
+ * The block editor handles Up/Down before the picker does and moves focus to
+ * the previous or next block. It skips that while keepCaretInsideBlock is on,
+ * so the wrapper turns it on for the length of each Up/Down key press.
+ *
+ * @param {Object}    props
+ * @param {WPElement} props.children Picker.
+ *
+ * @return {WPElement} Wrapped picker.
  */
-const keepArrowKeys = (node) => {
-	if (node) {
-		node.addEventListener('keydown', (event) => {
-			if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-				event.preventDefault();
+const KeepArrowKeys = ({ children }) => {
+	const ref = useRef();
+	const { getSettings } = useSelect(
+		(select) => select(blockEditorStore),
+		[]
+	);
+	const { updateSettings } = useDispatch(blockEditorStore);
+
+	useEffect(() => {
+		const node = ref.current;
+		const onKeyDown = (event) => {
+			if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+				return;
 			}
-		});
-	}
+			if (getSettings().keepCaretInsideBlock) {
+				return;
+			}
+			updateSettings({ keepCaretInsideBlock: true });
+			// Runs after every keydown listener has seen the key.
+			setTimeout(() => updateSettings({ keepCaretInsideBlock: false }));
+		};
+		node.addEventListener('keydown', onKeyDown);
+		return () => node.removeEventListener('keydown', onKeyDown);
+	}, [getSettings, updateSettings]);
+
+	return <div ref={ref}>{children}</div>;
 };
 
 /**
@@ -116,7 +145,7 @@ export default function Edit({ attributes, isSelected, setAttributes }) {
 						<i>Preview: {selectedShow?.label}</i>
 					</div>
 				) : (
-					<div ref={keepArrowKeys}>
+					<KeepArrowKeys>
 						<ComboboxControl
 							label={__('Choose a slideshow', 'slideshow-block')}
 							value={
@@ -129,7 +158,7 @@ export default function Edit({ attributes, isSelected, setAttributes }) {
 							}
 							options={showOptions}
 						/>
-					</div>
+					</KeepArrowKeys>
 				)}
 			</div>
 			<InspectorControls>
